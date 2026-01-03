@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment: Table Output & Processing</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+
+        h1,
+        h2 {
+            text-align: center;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007BFF;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .loader {
+            text-align: center;
+            font-size: 1.2em;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Table Output & Processing</h1>
+
+        <h2>Table 1: Raw Data</h2>
+        <div id="table1-container">
+            <p class="loader">Loading Table 1...</p>
+        </div>
+
+        <h2>Table 2: Processed Data</h2>
+        <div id="table2-container">
+            <p class="loader">Waiting for data...</p>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const CSV_FILENAME = 'table_data.csv';
+
+        async function init() {
+            try {
+                const response = await fetch(CSV_FILENAME);
+                if (!response.ok) throw new Error("Failed to load CSV file.");
+
+                const csvText = await response.text();
+                const data = parseCSV(csvText);
+
+                renderTable1(data);
+                renderTable2(data);
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById('table1-container').innerHTML =
+                    `<p style="color:red;">Error: ${error.message}. <br>Make sure '${CSV_FILENAME}' is in the same folder and you are running this on a local server (or VS Code Live Server).</p>`;
+            }
+        }
+
+        function parseCSV(text) {
+            // Split by new line, remove empty rows
+            const rows = text.trim().split('\n').map(row => row.trim()).filter(row => row.length > 0);
+            return rows.map(row => row.split(','));
+        }
+
+        // Task 1: Render the raw table exactly as is
+        function renderTable1(data) {
+            let html = '<table>';
+
+            data.forEach((row, index) => {
+                html += '<tr>';
+                const tag = index === 0 ? 'th' : 'td';
+                row.forEach(cell => {
+                    html += `<${tag}>${cell}</${tag}>`;
+                });
+                html += '</tr>';
+            });
+
+            html += '</table>';
+            document.getElementById('table1-container').innerHTML = html;
+        }
+
+        // Task 2: Calculate and Render Table 2
+        function renderTable2(data) {
+             
+            const getValueByLabel = (label) => {
+                // Find the row where the first column (index 0) matches the label
+                const row = data.find(r => r[0] === label);
+                
+                // If found, return the second column (index 1) as a number
+                if (row && row[1]) {
+                    return parseInt(row[1], 10);
+                }
+                return 0;
+            };
+
+            // Alpha: A5 + A20
+            const valA5 = getValueByLabel("A5");
+            const valA20 = getValueByLabel("A20");
+            const alpha = valA5 + valA20;
+
+            // Beta: A15 / A7
+            const valA15 = getValueByLabel("A15");
+            const valA7 = getValueByLabel("A7");
+            const beta = Math.round(valA15 / valA7);
+
+            // Charlie: A13 * A12
+            const valA13 = getValueByLabel("A13");
+            const valA12 = getValueByLabel("A12");
+            const charlie = valA13 * valA12;
+
+            // --- RENDER TABLE 2 ---
+            const table2Html = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Alpha</td>
+                        <td>${alpha}</td>
+                    </tr>
+                    <tr>
+                        <td>Beta</td>
+                        <td>${beta}</td>
+                    </tr>
+                    <tr>
+                        <td>Charlie</td>
+                        <td>${charlie}</td>
+                    </tr>
+                </tbody>
+            </table>
+        `;
+
+            document.getElementById('table2-container').innerHTML = table2Html;
+        }
+
+        init();
+
+    </script>
+
+</body>
+
+</html>
